@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>МІНЕР — Anchak Games</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#1769d6;--yellow:#ffd21f;--orange:#ff7a1a;--green:#4c8a3f;--red:#e23b3b;--ink:#101827;--panel:#17233a}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at 15% 0,#2456a8 0,transparent 34%),radial-gradient(circle at 90% 12%,#7a3b12 0,transparent 30%),linear-gradient(160deg,#0b1528,#12233f 55%,#0d1a12);color:#fff;min-height:100vh;overflow-x:hidden}
+a{color:var(--yellow)}
+.wrap{max-width:980px;margin:auto;padding:14px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.logo{font-size:clamp(34px,8vw,64px);font-weight:1000;font-style:italic;letter-spacing:1px;line-height:1;transform:rotate(-2deg)}
+.logo .b{color:#2f8cff}.logo .r{color:var(--red)}.logo .y{color:var(--yellow);font-size:.45em;vertical-align:middle}
+.logo span{text-shadow:3px 3px 0 #2a1408,0 0 18px rgba(255,210,31,.35)}
+.sub{opacity:.92;margin:6px 2px 12px;font-weight:700}
+.btn{border:3px solid #2a1408;background:linear-gradient(180deg,#ffe45c,#ffb52e);color:#201304;border-radius:14px;padding:10px 14px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #2a1408;font-size:15px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #2a1408}
+.btn.blue{background:linear-gradient(180deg,#4da3ff,#1769d6);color:#fff}
+.btn.green{background:linear-gradient(180deg,#79c25f,#3f7d31);color:#fff}
+.btn.red{background:linear-gradient(180deg,#ff7a6b,#d92f2f);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.panel{background:rgba(18,30,52,.92);border:3px solid rgba(255,210,31,.55);border-radius:20px;padding:14px;box-shadow:0 12px 35px rgba(0,0,0,.35)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 11px;font-weight:900}
+.chip.warn{border-color:var(--red);color:#ffb3ab}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tool{flex:1 1 118px;text-align:left}
+.tool.active{outline:4px solid #fff;filter:brightness(1.15)}
+.tool small{display:block;font-weight:700;opacity:.85;margin-top:2px}
+.boardBox{position:relative;margin:auto;width:min(94vw,640px)}
+#board{display:grid;gap:3px;width:100%;aspect-ratio:1;padding:8px;border-radius:18px;border:4px solid #2a1408;box-shadow:inset 0 0 0 3px rgba(255,255,255,.15),0 14px 35px rgba(0,0,0,.4);touch-action:manipulation;user-select:none}
+.theme-field{background:linear-gradient(145deg,#5d9b45,#386b2c)}
+.theme-forest{background:linear-gradient(145deg,#245c3a,#12351f)}
+.theme-city{background:linear-gradient(145deg,#5b6472,#343b47)}
+.theme-beach{background:linear-gradient(145deg,#e6c56f,#c99a3f)}
+.cell{border:0;border-radius:7px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(0,0,0,.18));box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.35);font-weight:1000;font-size:clamp(13px,3.4vw,24px);cursor:pointer;color:#122;min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
+.theme-city .cell{background:linear-gradient(145deg,#9aa3af,#6b7480)}
+.theme-beach .cell{background:linear-gradient(145deg,#ffe3a1,#e2b95e)}
+.cell.open{background:rgba(255,244,214,.94);box-shadow:inset 0 2px 7px rgba(0,0,0,.25);cursor:default}
+.cell.flag{background:linear-gradient(145deg,#ffd21f,#ff9d1c)}
+.cell.mine{background:#2b2b2b;color:#fff}
+.cell.boom{background:var(--red);color:#fff}
+.cell.scan{outline:3px solid #fff;outline-offset:-3px;filter:brightness(1.35)}
+.cell.defused{background:#9be15d}
+.n1{color:#1769d6}.n2{color:#2e8b3a}.n3{color:#d92f2f}.n4{color:#5b2ea6}.n5{color:#b45a00}.n6{color:#00838f}.n7{color:#222}.n8{color:#666}
+.msg{min-height:28px;text-align:center;font-weight:1000;font-size:18px;margin:10px 0;text-shadow:2px 2px 0 #000}
+.modal{position:fixed;inset:0;background:rgba(3,8,18,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal.show{display:flex}
+.card{width:min(94vw,620px);max-height:92vh;overflow:auto;background:var(--panel);border:4px solid var(--yellow);border-radius:22px;padding:18px;box-shadow:0 20px 60px #000}
+.card h2{margin:0 0 10px;font-size:30px}
+.card p,.card li{line-height:1.45}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.shopItem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:10px;margin:8px 0}
+.shopItem b{font-size:17px}.shopItem small{display:block;opacity:.88;line-height:1.35}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}
+.particle{position:fixed;pointer-events:none;z-index:30;font-size:22px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(220deg) scale(.4);opacity:0}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(5px,3px)}}
+.footer{text-align:center;opacity:.85;margin:16px 0 6px;font-weight:700}
+@media(max-width:560px){.wrap{padding:9px}.tool{flex-basis:31%}.btn{padding:9px 10px;font-size:14px}#board{gap:2px;padding:5px}.cell{border-radius:5px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top">
+    <div>
+      <div class="logo"><span class="b">М</span><span class="r">І</span><span class="b">Н</span><span class="r">Е</span><span class="b">Р</span> <span class="y">ANCHAK</span></div>
+      <div class="sub">🧭 Розміновуй обережно. Цифри не брешуть. GO YOUR OWN WAY</div>
+    </div>
+    <div class="row" style="margin:0">
+      <button class="btn ghost" id="soundBtn" aria-label="Звук">🔊</button>
+      <button class="btn ghost" id="pauseBtn">⏸ Пауза</button>
+      <a class="btn ghost" style="text-decoration:none" href="https://anchak-0990.github.io/anchak-games/">← До каталогу Anchak Games</a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="hud" id="hud"></div>
+    <div class="tools" id="tools"></div>
+    <div class="msg" id="msg">Обери рівень і зроби перший безпечний клік.</div>
+    <div class="boardBox" id="boardBox"><div id="board" class="theme-field" aria-label="Мінне поле"></div></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="flagModeBtn">🚩 Режим прапорця: ні</button>
+      <button class="btn blue" id="restartBtn">↻ Рівень заново</button>
+      <button class="btn green" id="shopBtn">🛒 Магазин інструментів</button>
+      <button class="btn ghost" id="helpBtn">📖 Довідник</button>
+    </div>
+  </div>
+  <div class="footer">Лівий клік — відкрити · правий клік / довгий дотик — прапорець · подвійний клік по цифрі — відкрити сусідів, якщо прапорців вистачає</div>
+</div>
+
+<div class="modal" id="menuModal"><div class="card">
+  <h2>💣 МІНЕР</h2>
+  <p>Ти — сапер-мінер. Відкривай безпечні клітинки, читай цифри й позначай міни прапорцями. Перший клік завжди безпечний.</p>
+  <div id="menuInfo"></div>
+  <div class="levels" id="levelBtns"></div>
+  <div class="row">
+    <button class="btn green" id="continueBtn">↩ ПРОДОВЖИТИ</button>
+    <button class="btn" id="newBtn">▶ ГРАТИ</button>
+    <button class="btn red" id="resetBtn">↻ ЗАНОВО</button>
+    <button class="btn blue" id="menuShopBtn">🛒 Магазин</button>
+    <a class="btn ghost" style="text-decoration:none" href="https://anchak-0990.github.io/anchak-games/">← До каталогу Anchak Games</a>
+  </div>
+</div></div>
+
+<div class="modal" id="shopModal"><div class="card">
+  <h2>🛒 Магазин інструментів</h2><div id="shopInfo"></div><div id="shopList"></div>
+  <div class="row"><button class="btn" data-close="shopModal">← Назад</button></div>
+</div></div>
+
+<div class="modal" id="pauseModal"><div class="card">
+  <h2>⏸ Пауза</h2><div id="pauseInfo"></div>
+  <p><b>Керування:</b> лівий клік/дотик — відкрити; правий клік, довгий дотик або режим прапорця — 🚩; подвійний клік по відкритій цифрі відкриває сусідів, коли поруч уже стоїть стільки прапорців, скільки показує цифра.</p>
+  <div class="row"><button class="btn green" data-close="pauseModal">▶ Далі</button><button class="btn blue" id="pauseShopBtn">🛒 Магазин</button><a class="btn ghost" style="text-decoration:none" href="https://anchak-0990.github.io/anchak-games/">← До каталогу Anchak Games</a></div>
+</div></div>
+
+<div class="modal" id="helpModal"><div class="card">
+  <h2>📖 Довідник мінера</h2>
+  <ul>
+    <li><b>Цифра</b> = скільки мін торкається цієї клітинки з усіх 8 боків. Цифри завжди правдиві.</li>
+    <li><b>Перемога:</b> відкрити всі безпечні клітинки або правильно позначити всі міни прапорцями.</li>
+    <li><b>🔎 Металошукач:</b> обери інструмент і клітинку — покаже, скільки мін у зоні 3×3, але не де саме.</li>
+    <li><b>📡 Сканер рядка:</b> покаже, скільки мін у вибраному рядку.</li>
+    <li><b>🦺 Захисний костюм:</b> сам рятує від одного вибуху й знешкоджує ту міну.</li>
+    <li><b>🤖 Робот:</b> безпечно перевіряє одну клітинку: міну позначить, безпечну відкриє.</li>
+    <li><b>⏱️ +30 секунд:</b> додає час. Швидка перемога дає бонус монет.</li>
+  </ul>
+  <div class="row"><button class="btn" data-close="helpModal">← Назад</button></div>
+</div></div>
+
+<div class="modal" id="endModal"><div class="card">
+  <h2 id="endTitle"></h2><div id="endInfo"></div>
+  <div class="row"><button class="btn green" id="nextBtn">▶ Далі</button><button class="btn" id="retryBtn">↻ Ще раз</button><button class="btn blue" id="endShopBtn">🛒 Магазин</button><a class="btn ghost" style="text-decoration:none" href="https://anchak-0990.github.io/anchak-games/">← До каталогу Anchak Games</a></div>
+</div></div>
+
+<script>
+"use strict";
+//CORE START
+function neighborsOf(i,w,h){const x=i%w,y=(i/w)|0,out=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<w&&ny<h)out.push(ny*w+nx)}return out}
+function generateMines(w,h,count,safe,rng){rng=rng||Math.random;const banned=new Set([safe,...neighborsOf(safe,w,h)]);const pool=[];for(let i=0;i<w*h;i++)if(!banned.has(i))pool.push(i);for(let i=pool.length-1;i>0;i--){const j=(rng()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]]}return new Set(pool.slice(0,Math.min(count,pool.length)))}
+function adjacentCount(i,mines,w,h){return neighborsOf(i,w,h).reduce((s,n)=>s+(mines.has(n)?1:0),0)}
+function isWin(cells,mines){let safeOpen=true,flagsOk=true,flagCount=0;cells.forEach((c,i)=>{if(!mines.has(i)&&!c.open)safeOpen=false;if(c.flag){flagCount++;if(!mines.has(i))flagsOk=false}});return safeOpen||(flagsOk&&flagCount===mines.size)}
+//CORE END
+
+const LEVELS=[
+ {name:"Тихе поле",theme:"field",icon:"🌾",w:8,h:8,mines:10,time:240},
+ {name:"Край лісу",theme:"forest",icon:"🌲",w:9,h:9,mines:13,time:270},
+ {name:"Пляж",theme:"beach",icon:"🏖️",w:10,h:10,mines:17,time:300},
+ {name:"Старе місто",theme:"city",icon:"🏙️",w:10,h:10,mines:20,time:320},
+ {name:"Густий ліс",theme:"forest",icon:"🌲",w:11,h:11,mines:24,time:350},
+ {name:"Поле після бурі",theme:"field",icon:"🌾",w:12,h:12,mines:30,time:390},
+ {name:"Міський квартал",theme:"city",icon:"🏙️",w:12,h:12,mines:34,time:410},
+ {name:"Дикий пляж",theme:"beach",icon:"🏖️",w:13,h:13,mines:40,time:440},
+ {name:"Темний ліс",theme:"forest",icon:"🌲",w:14,h:14,mines:48,time:480},
+ {name:"Центр міста",theme:"city",icon:"🏙️",w:15,h:15,mines:58,time:520},
+ {name:"Мінне поле",theme:"field",icon:"🌾",w:16,h:16,mines:68,time:560},
+ {name:"Останній рубіж",theme:"city",icon:"🏙️",w:16,h:16,mines:76,time:600}
+];
+const TOOLS={
+ detector:{icon:"🔎",name:"Металошукач",price:35,max:5,desc:"Клік по клітинці: скільки мін у зоні 3×3"},
+ scanner:{icon:"📡",name:"Сканер рядка",price:30,max:5,desc:"Клік по рядку: скільки мін у ньому"},
+ suit:{icon:"🦺",name:"Захисний костюм",price:90,max:3,desc:"Сам рятує від одного вибуху"},
+ robot:{icon:"🤖",name:"Робот-розвідник",price:55,max:5,desc:"Безпечно перевіряє одну клітинку"},
+ clock:{icon:"⏱️",name:"+30 секунд",price:25,max:5,desc:"Одразу додає 30 секунд до таймера"}
+};
+const SAVE_KEY="deminerSaveV1",SOUND_KEY="deminerSound";
+let save=loadSave();
+let lastWin=false,levelIdx=Math.min(save.level||0,LEVELS.length-1),cells=[],mines=new Set(),started=false,over=false,timeLeft=0,timer=null,flagMode=false,activeTool=null,scanCells=new Set(),paused=false,longTimer=null,longFired=false;
+const $=id=>document.getElementById(id);
+function defaultSave(){return{level:0,unlocked:0,coins:60,tools:{detector:1,scanner:1,suit:0,robot:1,clock:1},wins:0,bestLevel:0,sound:true}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.tools)return Object.assign(defaultSave(),s,{tools:Object.assign(defaultSave().tools,s.tools)})}catch(e){}return defaultSave()}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+let audioCtx=null;
+function beep(f,d=.12,type="sine",v=.16){if(!save.sound)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const play=()=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)};if(audioCtx.state==="suspended")audioCtx.resume().then(play);else play()}catch(e){}}
+function sound(kind){if(kind==="open")beep(520,.07,"triangle",.1);else if(kind==="flag")beep(760,.08,"square",.07);else if(kind==="boom"){beep(90,.5,"sawtooth",.25);beep(55,.7,"square",.2)}else if(kind==="win")[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.16),i*110));else if(kind==="tool")beep(980,.12,"sine",.13);else beep(440,.08,"triangle",.1)}
+["pointerdown","mousedown","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(save.sound&&!audioCtx)beep(1,.01,"sine",0)},{capture:true,once:false}));
+function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function cur(){return LEVELS[levelIdx]}
+function startLevel(idx){
+ levelIdx=Math.max(0,Math.min(idx,LEVELS.length-1));const L=cur();
+ cells=Array.from({length:L.w*L.h},()=>({open:false,flag:false,defused:false}));mines=new Set();started=false;over=false;paused=false;activeTool=null;scanCells.clear();timeLeft=L.time;
+ clearInterval(timer);timer=setInterval(()=>{if(started&&!over&&!paused&&!document.querySelector(".modal.show")){timeLeft--;if(timeLeft<=10&&timeLeft>0)beep(880,.06,"square",.06);if(timeLeft<=0){timeLeft=0;lose("Час вийшов! Міни лишилися нерозмінованими.")}renderHud()}},1000);
+ $("msg").textContent=L.icon+" Рівень "+(levelIdx+1)+": "+L.name+". Перший клік безпечний.";
+ render();
+}
+function ensureMines(safe){if(!started){mines=generateMines(cur().w,cur().h,cur().mines,safe);started=true}}
+function reveal(i){
+ const L=cur();if(cells[i].open||cells[i].flag)return;
+ cells[i].open=true;
+ if(adjacentCount(i,mines,L.w,L.h)===0)neighborsOf(i,L.w,L.h).forEach(n=>{if(!cells[n].open&&!cells[n].flag&&!mines.has(n))reveal(n)});
+}
+function flagsUsed(){return cells.filter(c=>c.flag).length}
+function checkEnd(){if(!over&&started&&isWin(cells,mines))win()}
+function openCell(i){
+ if(over||paused)return;ensureMines(i);
+ if(cells[i].flag||cells[i].open)return;
+ if(mines.has(i)){
+   if(save.tools.suit>0){save.tools.suit--;cells[i].flag=true;cells[i].defused=true;persist();sound("tool");burst("🦺");$("msg").textContent="🦺 Костюм врятував тебе! Міну знешкоджено й позначено.";render();checkEnd();return}
+   explode(i);return;
+ }
+ reveal(i);sound("open");render();checkEnd();
+}
+function toggleFlag(i){
+ if(over||paused||cells[i].open)return;cells[i].flag=!cells[i].flag;sound("flag");render();checkEnd();
+}
+function chord(i){
+ const L=cur();if(!cells[i].open)return;const ns=neighborsOf(i,L.w,L.h);const flags=ns.filter(n=>cells[n].flag).length;
+ if(flags!==adjacentCount(i,mines,L.w,L.h))return;
+ ns.filter(n=>!cells[n].open&&!cells[n].flag).forEach(n=>{if(!over)openCell(n)});
+}
+function explode(i){
+ over=true;cells.forEach((c,j)=>{if(mines.has(j))c.open=true});sound("boom");burst("💥");$("boardBox").classList.remove("shake");void $("boardBox").offsetWidth;$("boardBox").classList.add("shake");
+ render();lose("💥 Вибух! Міна була саме там. Спробуй ще раз — цифри підкажуть.",i);
+}
+function lose(text,boomIdx){
+ lastWin=false;if(over&&boomIdx===undefined&&started===false)return;over=true;clearInterval(timer);
+ $("endTitle").textContent="💥 Рівень не пройдено";$("endInfo").innerHTML="<p>"+text+"</p><p>Монет: <b>"+save.coins+" 🪙</b>. Інструменти не згоріли, крім уже використаних.</p>";
+ $("nextBtn").textContent="↻ Спробувати ще";setTimeout(()=>$("endModal").classList.add("show"),boomIdx===undefined?100:650);render();
+}
+function win(){
+ lastWin=true;over=true;clearInterval(timer);const L=cur();const timeBonus=Math.floor(timeLeft/10);const reward=40+levelIdx*18+L.mines+timeBonus;
+ save.coins+=reward;save.wins++;save.bestLevel=Math.max(save.bestLevel,levelIdx+1);save.unlocked=Math.max(save.unlocked,Math.min(levelIdx+1,LEVELS.length-1));save.level=Math.min(levelIdx+1,LEVELS.length-1);persist();
+ sound("win");burst("🎉");$("msg").textContent="🎉 Чисто! Рівень розмінувано.";
+ $("endTitle").textContent="🎉 Рівень пройдено!";$("endInfo").innerHTML="<p>Нагорода: <b>+"+reward+" 🪙</b> (база й міни + бонус за швидкість "+timeBonus+").</p><p>Час лишилося: <b>"+fmtTime(timeLeft)+"</b>. Монет тепер: <b>"+save.coins+" 🪙</b>.</p>"+(levelIdx===LEVELS.length-1?"<p>🏆 Кампанію завершено! Ти справжній мінер.</p>":"");
+ $("nextBtn").textContent=levelIdx===LEVELS.length-1?"🏆 Ще раз кампанію":"▶ Наступний рівень";
+ setTimeout(()=>$("endModal").classList.add("show"),350);render();
+}
+function useToolOnCell(i){
+ const t=activeTool;if(!t||save.tools[t]<=0)return;
+ if(t==="detector"){
+   ensureMines(i);save.tools[t]--;const zone=[i,...neighborsOf(i,cur().w,cur().h)];scanCells=new Set(zone);
+   const count=zone.filter(n=>mines.has(n)).length;$("msg").textContent="🔎 У зоні 3×3 мін: "+count+". Точне місце шукай за цифрами.";
+ }else if(t==="scanner"){
+   ensureMines(i);save.tools[t]--;const y=(i/cur().w)|0;scanCells=new Set();let count=0;
+   for(let x=0;x<cur().w;x++){const n=y*cur().w+x;scanCells.add(n);if(mines.has(n))count++}
+   $("msg").textContent="📡 У рядку "+(y+1)+" мін: "+count+".";
+ }else if(t==="robot"){
+   ensureMines(i);save.tools[t]--;scanCells=new Set([i]);
+   if(mines.has(i)){cells[i].flag=true;$("msg").textContent="🤖 Робот знайшов міну й поставив прапорець."}
+   else{reveal(i);$("msg").textContent="🤖 Робот безпечно відкрив клітинку."}
+ }
+ activeTool=null;persist();sound("tool");render();checkEnd();
+}
+function activateTool(t){
+ if(over)return;
+ if(t==="clock"){if(save.tools.clock<=0)return;save.tools.clock--;timeLeft+=30;persist();sound("tool");$("msg").textContent="⏱️ +30 секунд. Тепер часу: "+fmtTime(timeLeft);render();return}
+ if(t==="suit"){$("msg").textContent="🦺 Костюм працює сам: врятує від одного вибуху. Запас: "+save.tools.suit;return}
+ if(save.tools[t]<=0){$("msg").textContent="Немає запасу. Купи в магазині 🛒";return}
+ activeTool=activeTool===t?null:t;$("msg").textContent=activeTool?TOOLS[t].icon+" Обери клітинку для інструмента.":"Інструмент скасовано.";renderTools();
+}
+function burst(icon){
+ for(let k=0;k<22;k++){const s=document.createElement("span");s.className="particle";s.textContent=icon;s.style.left=(innerWidth/2+(Math.random()-.5)*180)+"px";s.style.top=(innerHeight/2+(Math.random()-.5)*120)+"px";s.style.setProperty("--dx",((Math.random()-.5)*360)+"px");s.style.setProperty("--dy",((Math.random()-.5)*360)+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1050)}
+}
+function renderHud(){
+ const L=cur();$("hud").innerHTML=
+  "<span class='chip'>"+L.icon+" Рівень "+(levelIdx+1)+"/"+LEVELS.length+" · "+L.name+"</span>"+
+  "<span class='chip'>💣 Мін: "+L.mines+"</span><span class='chip'>🚩 Прапорців: "+flagsUsed()+"/"+L.mines+"</span>"+
+  "<span class='chip"+(timeLeft<=30?" warn":"")+"'>⏱️ "+fmtTime(timeLeft)+"</span>"+
+  "<span class='chip'>🪙 "+save.coins+"</span><span class='chip'>💾 Збережено</span>";
+}
+function renderTools(){
+ $("tools").innerHTML=Object.entries(TOOLS).map(([key,t])=>
+  "<button class='btn ghost tool"+(activeTool===key?" active":"")+"' data-tool='"+key+"' "+(save.tools[key]<=0&&key!=="suit"?"disabled":"")+">"+t.icon+" "+t.name+" ×"+save.tools[key]+(save.tools[key]>=t.max?" · МАКС":"")+"<small>"+t.desc+"</small></button>").join("");
+ document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>activateTool(b.dataset.tool));
+}
+function render(){
+ renderHud();renderTools();const L=cur(),board=$("board");
+ board.className="theme-"+L.theme;board.style.gridTemplateColumns="repeat("+L.w+",1fr)";
+ board.innerHTML=cells.map((c,i)=>{
+  let txt="",cls="cell";
+  if(scanCells.has(i))cls+=" scan";
+  if(c.open){cls+=" open";if(mines.has(i)){cls+=over?" mine":"";txt=c.defused?"✅":"💣"}else{const n=adjacentCount(i,mines,L.w,L.h);txt=n||"";if(n)cls+=" n"+n}}
+  else if(c.flag){cls+=" flag";txt=c.defused?"✅":"🚩"}
+  return "<button class='"+cls+"' data-i='"+i+"' aria-label='клітинка'>"+txt+"</button>";
+ }).join("");
+ board.querySelectorAll(".cell").forEach(el=>{
+  const i=+el.dataset.i;
+  el.addEventListener("click",e=>{if(longFired){longFired=false;return}if(activeTool)useToolOnCell(i);else if(flagMode)toggleFlag(i);else if(cells[i].open)chord(i);else openCell(i)});
+  el.addEventListener("contextmenu",e=>{e.preventDefault();toggleFlag(i)});
+  el.addEventListener("dblclick",e=>{e.preventDefault();chord(i)});
+  el.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){longFired=false;longTimer=setTimeout(()=>{longFired=true;toggleFlag(i);if(navigator.vibrate)navigator.vibrate(35)},480)}});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(longTimer)));
+ });
+ $("flagModeBtn").textContent="🚩 Режим прапорця: "+(flagMode?"так":"ні");
+ $("soundBtn").textContent=save.sound?"🔊":"🔇";
+}
+function renderMenu(){
+ $("menuInfo").innerHTML="<p>Прогрес: відкрито рівнів <b>"+(save.unlocked+1)+"/"+LEVELS.length+"</b>, перемог <b>"+save.wins+"</b>, монет <b>"+save.coins+" 🪙</b>.</p>";
+ $("levelBtns").innerHTML=LEVELS.map((L,i)=>"<button class='btn "+(i<=save.unlocked?"blue":"ghost")+"' data-level='"+i+"' "+(i>save.unlocked?"disabled":"")+">"+L.icon+" "+(i+1)+"<br><small>"+L.w+"×"+L.h+" · 💣"+L.mines+"</small></button>").join("");
+ document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{$("menuModal").classList.remove("show");startLevel(+b.dataset.level)});
+ $("continueBtn").style.display=save.wins||save.unlocked?"":"none";
+ $("newBtn").textContent=save.wins||save.unlocked?"▶ ГРАТИ З ПОЧАТКУ РІВНЯ":"▶ ГРАТИ";
+}
+function renderShop(){
+ $("shopInfo").innerHTML="<p>Монет: <b>"+save.coins+" 🪙</b>. Інструменти лишаються між рівнями.</p>";
+ $("shopList").innerHTML=Object.entries(TOOLS).map(([key,t])=>{
+  const maxed=save.tools[key]>=t.max;
+  return "<div class='shopItem'><div><b>"+t.icon+" "+t.name+" ×"+save.tools[key]+"/"+t.max+(maxed?" · МАКС":"")+"</b><small>"+t.desc+"</small></div><button class='btn' data-buy='"+key+"' "+(maxed||save.coins<t.price?"disabled":"")+">"+(maxed?"МАКС":t.price+" 🪙")+"</button></div>";
+ }).join("");
+ document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const t=TOOLS[b.dataset.buy];if(save.coins>=t.price&&save.tools[b.dataset.buy]<t.max){save.coins-=t.price;save.tools[b.dataset.buy]++;persist();sound("tool");renderShop();render()}});
+}
+function showShop(){renderShop();$("shopModal").classList.add("show")}
+$("shopBtn").onclick=showShop;$("menuShopBtn").onclick=showShop;$("endShopBtn").onclick=()=>{$("endModal").classList.remove("show");showShop()};
+$("pauseShopBtn").onclick=()=>{$("pauseModal").classList.remove("show");showShop()};
+$("helpBtn").onclick=()=>$("helpModal").classList.add("show");
+$("pauseBtn").onclick=()=>{paused=true;$("pauseInfo").innerHTML="<p>Рівень "+(levelIdx+1)+" · "+cur().name+" · часу лишилося "+fmtTime(timeLeft)+" · монет "+save.coins+" 🪙</p>";$("pauseModal").classList.add("show")};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{$(b.dataset.close).classList.remove("show");paused=false;render()});
+$("flagModeBtn").onclick=()=>{flagMode=!flagMode;sound("flag");render()};
+$("restartBtn").onclick=()=>startLevel(levelIdx);
+$("retryBtn").onclick=()=>{$("endModal").classList.remove("show");startLevel(levelIdx)};
+$("nextBtn").onclick=()=>{$("endModal").classList.remove("show");startLevel(!lastWin?levelIdx:(levelIdx===LEVELS.length-1?0:Math.min(levelIdx+1,LEVELS.length-1)))};
+$("continueBtn").onclick=()=>{$("menuModal").classList.remove("show");startLevel(save.level||0)};
+$("newBtn").onclick=()=>{$("menuModal").classList.remove("show");startLevel(save.level||0)};
+$("resetBtn").onclick=()=>{if(confirm("Скинути кампанію, монети й інструменти?")){save=defaultSave();persist();renderMenu();startLevel(0)}};
+$("soundBtn").onclick=()=>{save.sound=!save.sound;persist();render();if(save.sound)sound("tool")};
+startLevel(save.level||0);renderMenu();$("menuModal").classList.add("show");
+</script>
+</body>
+</html>
